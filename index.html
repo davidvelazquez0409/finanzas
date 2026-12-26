@@ -587,10 +587,10 @@ async function sesion(u){
 function fichar(u){const alta=Date.parse(u.metadata?.creationTime)||perfil.alta||Date.now(),email=(u.email||'').endsWith(SIN)?'':u.email||'';if(perfil.alta==alta&&perfil.email===email)return;
   fs.collection('usuarios').doc(yo).update({alta,email}).then(()=>{if(perfil)perfil={...perfil,alta,email}},()=>{})}
 // Administradores: quien tiene un documento en admins/UID, que solo se crea desde Firebase. Esto decide si se ve el botón; el permiso lo controla firestore.rules
-let admin=false,gente=[];
-async function verAdmin(u){admin=false;$('adb').hidden=true;try{const d=await fs.collection('admins').doc(u.uid).get();if(yo==u.uid)admin=d.exists}catch(e){}if(yo!=u.uid)return;$('adb').hidden=!admin;if(location.hash=='#admin'){history.replaceState(null,'',location.pathname);abrirAdmin()}}
+let admin=false,gente=[],porque='';
+async function verAdmin(u){admin=false;$('adb').hidden=true;porque='No hay ningún administrador con este código en Firebase. En la colección admins, el ID del documento tiene que ser exactamente este:';try{const d=await fs.collection('admins').doc(u.uid).get();if(yo==u.uid)admin=d.exists}catch(e){porque=e.code=='permission-denied'?'Todavía no están publicados los permisos nuevos en Firebase. El código de esta cuenta es:':'No se pudo comprobar. Revisá la conexión y probá de nuevo. El código de esta cuenta es:'}if(yo!=u.uid)return;$('adb').hidden=!admin;if(location.hash=='#admin'){history.replaceState(null,'',location.pathname);abrirAdmin()}}
 async function abrirAdmin(){const u=au.currentUser;if(!u)return;gente=[];$('adk').innerHTML=$('adl').innerHTML='';$('adq').value='';$('adq').hidden=true;$('e11').textContent='';if(!$('dad').open)$('dad').showModal();
-  if(!admin){$('adm').textContent='Esta cuenta no es administradora. Si tiene que serlo, este es su código:';$('adl').innerHTML=`<p style="overflow-wrap:anywhere"><b>${esc(u.uid)}</b></p><button type="button" class="sec full" data-cod>Copiar código</button>`;return}
+  if(!admin){$('adm').textContent='Esta cuenta no es administradora. '+porque;$('adl').innerHTML=`<p style="overflow-wrap:anywhere"><b>${esc(u.uid)}</b></p><button type="button" class="sec full" data-cod>Copiar código</button>`;return}
   $('adm').textContent='Cargando usuarios…';
   try{if(!u.emailVerified)await u.reload();if(!u.emailVerified)return $('adm').textContent='Para entrar, primero confirmá tu email desde el mensaje que te llegó.';await u.getIdToken(true);
     const[g,p,a]=await Promise.all(['usuarios','planes','admins'].map(c=>fs.collection(c).get({source:'server'}))),pl={},ad=new Set(a.docs.map(d=>d.id));p.docs.forEach(d=>pl[d.id]=d.data());
