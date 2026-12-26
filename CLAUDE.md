@@ -1,0 +1,14 @@
+# Finanzas
+
+App web de gastos e ingresos en pesos argentinos (`index.html`, sin compilación). Se publica sola con GitHub Pages desde `main`.
+
+## Decisiones del dueño
+- No publicar (pasar a `main`) sin su aprobación explícita.
+- Va a haber solo dos cuentas administradoras: las de los dos dueños. Ninguna otra puede serlo.
+  - El permiso se tiene que controlar en Firebase (reglas o custom claims, por UID), nunca solo en `index.html`.
+  - No escribir en este repositorio sus nombres, emails ni UID: es público.
+  - Estado: pendiente. Falta que los dos tengan cuenta con email confirmado.
+
+## Datos
+- `firestore.rules` se despliega a mano desde Firebase. Un campo o una colección nuevos no funcionan hasta que se desplieguen las reglas.
+- Por eso el cierre de cada tarjeta y los nombres cambiados se guardan como movimientos con fecha `9999-12-31`, que ningún total suma.
