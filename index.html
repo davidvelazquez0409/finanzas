@@ -167,6 +167,7 @@ body.fuera{padding:0}body.fuera>:not(#login):not(script){display:none!important}
 <button type="button" class="pri full" id="ci">Compartir con alguien</button><p class="mut" id="cv" style="margin-top:8px">Genera un link para una sola persona. Va a ver y cargar los mismos movimientos que vos.</p>
 <input id="cu" readonly aria-label="Link de invitación" style="width:100%;border:1px solid var(--rule);background:var(--soft);padding:0 12px;margin-top:8px" hidden>
 <p class="err" id="ce" role="alert"></p><button type="button" class="sec full" id="cd" hidden>Dejar esta cuenta compartida</button><div class="seg2"><h3>Ingreso</h3><p class="mut" id="sq"></p><button type="button" class="lnk" id="sr" hidden>Reenviar el mensaje</button><div class="dos"><button type="button" class="sec" id="se"></button><button type="button" class="sec" id="sp">Cambiar contraseña</button></div></div>
+<div class="seg2"><h3>Avisos en el celular</h3><p class="mut" id="nm" role="status"></p><button type="button" class="sec full" id="nb">Activar avisos</button></div>
 <div class="seg2"><h3>Tus datos</h3><p class="mut" id="xm" role="status">Bajá una planilla con todo lo cargado. Se abre con Excel o Google Sheets.</p><button type="button" class="sec full" id="xp">Descargar copia</button></div>
 <button type="button" class="sec full" id="cs2">Salir</button>
 <div class="row" style="margin-top:10px"><a class="lnk" href="privacidad.html" target="_blank" rel="noopener">Privacidad</a><button type="button" class="del" id="bc" style="padding:0">Borrar mi cuenta</button></div></form></dialog>
@@ -310,11 +311,29 @@ function avisos(){const h=hoy(),lim=hoy(7),cur=h.slice(0,7),l=[],cu=d=>d<h?'venc
   const t={};rows.forEach(r=>{if(r.tipo=='gasto'&&r.fecha>=h&&r.fecha<=lim&&grupo(r)=='t'&&(has(cierres,partes(r).d)||r.fecha>h)){const k=r.fecha+'|'+(partes(r).d||'Tarjeta');t[k]=(t[k]||0)+r.monto}});
   Object.entries(t).forEach(([k,v])=>{const[d,n]=k.split('|');l.push([d,fi(TARJ,n,cu(d),v)])});
   fijos.forEach(f=>{const v=vence(f);if(v&&v.d<=lim)l.push([v.d,fi(partes(f).g,f.concepto,cu(v.d),f.monto,`<button class="lnk" data-pago="${esc(f.id)}">Anotar</button>`)])});
-  l.sort((x,z)=>x[0]<z[0]?-1:1);
+  l.sort((x,z)=>x[0]<z[0]?-1:1);agendar();
   const by={};rows.forEach(r=>{if(r.tipo=='gasto'&&r.fecha.startsWith(cur)){const g=partes(r).g;by[g]=(by[g]||0)+r.monto}});
   Object.entries(topes).forEach(([c,{v}])=>{const x=by[c]||0,n=nivel(x,v);if(n)l.push(['z',fi(c,'Presupuesto de '+c,n==2?`Se pasaron por ${$$(x-v)}`:`Usaron el ${Math.round(x/v*100)}%, quedan ${$$(v-x)}`)])});
   $('avisos').hidden=!l.length;$('avisos').innerHTML='<h2>Para tener en cuenta</h2>'+l.map(x=>x[1]).join('');
   $('fijos').innerHTML=fijos.map(f=>{const v=vence(f),p=!v||v.m>cur;return`<div class="av1">${icon(partes(f).g)}<span>${esc(f.concepto)}<small>El ${+f.fecha.slice(8)} de cada mes, ${p?'ya anotado este mes':'falta anotarlo'}</small></span><span class="num">${$$(f.monto)}</span>${p?'':`<button class="lnk" data-pago="${esc(f.id)}">Anotar</button>`}<button class="quita" data-nofijo="${esc(f.id)}" aria-label="Dejar de repetir ${esc(f.concepto)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`}).join('')||'<p class="mut">Cuando cargues un gasto como el alquiler, marcá “Se repite todos los meses”. La app te avisa cuando vence.</p>'}
+// Avisos con la app cerrada: la página deja anotados los vencimientos y sw.js los revisa cuando el navegador lo despierta. Sin montos, porque se ven con el celular bloqueado
+let agenda='',cola=Promise.resolve();
+const guardaAgenda=l=>{const t=JSON.stringify(l);if(t==agenda||!('caches'in window))return;agenda=t;cola=cola.then(async()=>(await caches.open('avisos')).put('agenda',new Response(t))).catch(()=>{agenda=''})};
+function agendar(){if(!ready)return;const h=hoy(),fin=hoy(60),c=h.slice(0,7),v={};
+  rows.forEach(r=>{if(r.tipo=='gasto'&&r.fecha>=h&&r.fecha<=fin&&grupo(r)=='t'&&(has(cierres,partes(r).d)||r.fecha>h)){const n=partes(r).d||'Tarjeta';v[r.fecha+'|'+n]={d:r.fecha,n}}});
+  fijos.forEach(f=>{for(let k=0;k<3;k++){const m=mAdd(c,k),d=enDia(m,+f.fecha.slice(8));if(d>=h&&!pagado(f,m))v[d+'|'+f.concepto]={d,n:f.concepto}}});
+  guardaAgenda(Object.values(v).sort((x,z)=>x.d<z.d?-1:1))}
+const registro=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,n)=>setTimeout(n,4000))]);
+async function estadoAvisos(msj){let on=false,puede='serviceWorker'in navigator&&'Notification'in window&&'PeriodicSyncManager'in window;
+  if(puede&&Notification.permission=='granted')try{on=(await(await registro()).periodicSync.getTags()).includes('vencimientos')}catch(e){}
+  $('nb').hidden=!puede;$('nb').textContent=on?'Desactivar avisos':'Activar avisos';$('nb').dataset.on=on?1:'';
+  $('nm').textContent=msj||(!puede?'Este celular o navegador no permite avisar con la app cerrada. Funciona en Android, con la app instalada desde Chrome.':on?'Activados. Te avisa cuando está por vencer una tarjeta o un gasto fijo, aunque la app esté cerrada.':'Te avisa cuando está por vencer una tarjeta o un gasto fijo, aunque la app esté cerrada.')}
+$('nb').onclick=async()=>{const b=$('nb');if(b.disabled)return;b.disabled=true;let m='';try{
+    if(b.dataset.on){await(await registro()).periodicSync.unregister('vencimientos');m='Avisos desactivados.'}
+    else{const p=await Notification.requestPermission();
+      if(p!='granted')m=p=='denied'?'El permiso está bloqueado. Activalo en los ajustes del celular, en las notificaciones de Finanzas, y volvé a probar.':'Falta que aceptes el permiso.';
+      else{const r=await registro();try{await r.periodicSync.register('vencimientos',{minInterval:432e5});await r.showNotification('Avisos activados',{body:'Así te va a avisar Finanzas.',icon:'icono-192.png',tag:'prueba'})}catch(e){m=e.name=='NotAllowedError'?'Primero instalá la app: en Chrome, tocá los tres puntos y después Instalar app. Abrila desde el ícono nuevo y activá los avisos ahí.':'No se pudieron activar. Probá de nuevo.'}}}
+  }catch(e){m='No se pudo cambiar. Cerrá la app, abrila y probá de nuevo.'}await estadoAvisos(m);b.disabled=false};
 let pago=null;
 document.querySelector('main').addEventListener('click',e=>{const a=e.target.closest('[data-pago]'),q=e.target.closest('[data-nofijo]');
   if(a&&!nodb()){const f=fijos.find(x=>x.id==a.dataset.pago),v=f&&vence(f);if(v)open({tipo:'gasto',monto:f.monto,concepto:f.concepto,categoria:f.categoria,fecha:v.m==hoy().slice(0,7)?hoy():v.d,pago:{f,m:v.m}})}
@@ -465,7 +484,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();if(!listo)return le('Falta conecta
     if(crear){nuevoNombre=n;const q=await au.createUserWithEmailAndPassword(m,c);q.user.updateProfile({displayName:n}).catch(()=>{});q.user.sendEmailVerification().catch(()=>{})}else await au.signInWithEmailAndPassword(m,c)}
   catch(x){le(LE[x.code]||'No se pudo ingresar. Probá de nuevo.')}entrando=false;$('lb').disabled=false};
 const soltar=()=>{fuera.forEach(f=>f());fuera=[];unsub?.();unsub=null;clearTimeout(late);rows=[];cierres={};apodos={};fijos=[];topes={};rubro='';meta=0;ready=false;db=null;noms={};miembros=[]};
-function cerrar(){soltar();tarj=null;yo=perfil=null;solapa(1);for(const d of['dlg','dm','dc','dbo','dci','dse','dtp','dbc'])if($(d).open)$(d).close();$('toast').hidden=true;document.body.classList.add('fuera');$('lp').value='';scrollTo(0,0)}
+function cerrar(){soltar();guardaAgenda([]);tarj=null;yo=perfil=null;solapa(1);for(const d of['dlg','dm','dc','dbo','dci','dse','dtp','dbc'])if($(d).open)$(d).close();$('toast').hidden=true;document.body.classList.add('fuera');$('lp').value='';scrollTo(0,0)}
 async function sesion(u){
   if(!u)return cerrar();yo=u.uid;const mio=yo,pr=fs.collection('usuarios').doc(yo);
   try{let p=await pr.get();if(yo!=mio)return;let nuevo=false;
@@ -486,7 +505,7 @@ function usar(id){soltar();idLibro=id;libro=fs.collection('libros').doc(id);db=a
 function volver(){if(perfil&&perfil.libro!=perfil.propio){perfil={...perfil,libro:perfil.propio};fs.collection('usuarios').doc(yo).update({libro:perfil.propio}).catch(()=>{});usar(perfil.propio);toast('Volviste a tu propia cuenta de gastos.')}}
 function cuenta(){const sola=miembros.length<2;$('cq').textContent=sola?'Solo vos ves estos movimientos.':'Comparten estos movimientos:';
   $('cl').innerHTML=sola?'':miembros.map(m=>`<div class="mi"><span>${esc(quien(m))}${m==yo?' (vos)':''}</span>${dueno==yo&&m!=yo?`<button type="button" class="del" data-q="${esc(m)}">Quitar</button>`:''}</div>`).join('');$('cd').hidden=!perfil||perfil.libro==perfil.propio}
-$('yo').onclick=()=>{cuenta();seguridad();if(!au.currentUser?.emailVerified)au.currentUser?.reload?.().then(()=>seguridad()).catch(()=>{});$('cn').value=perfil.nombre;$('cnm').textContent='';$('ce').textContent='';$('xm').textContent='Bajá una planilla con todo lo cargado. Se abre con Excel o Google Sheets.';$('cu').hidden=true;$('dc').showModal()};
+$('yo').onclick=()=>{cuenta();seguridad();estadoAvisos();if(!au.currentUser?.emailVerified)au.currentUser?.reload?.().then(()=>seguridad()).catch(()=>{});$('cn').value=perfil.nombre;$('cnm').textContent='';$('ce').textContent='';$('xm').textContent='Bajá una planilla con todo lo cargado. Se abre con Excel o Google Sheets.';$('cu').hidden=true;$('dc').showModal()};
 // Las cuentas viejas son un usuario sin email real. Al agregar uno, Firebase lo cambia recién cuando se confirma desde el correo
 function seguridad(aviso){const u=au.currentUser;if(!u)return;const m=u.email||'',viejo=m.endsWith(SIN);
   $('sq').textContent=aviso||(viejo?`Ingresás con el usuario “${m.slice(0,-SIN.length)}”. No tiene email: si olvidás la contraseña, no vas a poder recuperarla.`:`Ingresás con ${m}.`+(u.emailVerified?'':' Falta confirmarlo: buscá el mensaje en tu correo.'));
