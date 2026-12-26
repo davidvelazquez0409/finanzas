@@ -7,7 +7,7 @@ App web de gastos e ingresos en pesos argentinos (`index.html`, sin compilación
 - Va a haber solo dos cuentas administradoras: las de los dos dueños. Ninguna otra puede serlo.
   - El permiso se tiene que controlar en Firebase (reglas o custom claims, por UID), nunca solo en `index.html`.
   - No escribir en este repositorio sus nombres, emails ni UID: es público.
-  - Tienen acceso a todo y pueden hacer todos los cambios. Falta definir si eso incluye los movimientos privados de otros usuarios.
+  - Tienen acceso a todo y pueden hacer todos los cambios. Excepción: no ven los movimientos de otros usuarios. Las reglas de Firestore tienen que seguir impidiéndolo.
   - Estado: pendiente. Falta que los dos tengan cuenta con email confirmado.
 
 ## Datos
