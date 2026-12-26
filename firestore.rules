@@ -15,9 +15,20 @@ service cloud.firestore {
 
     // Versión paga: la dan y la quitan los administradores
     match /planes/{u} {
-      allow read: if request.auth != null && uid() == u || esAdmin();
-      allow create, update: if esAdmin() && request.resource.data.keys().hasOnly(['pago', 'desde', 'por']) && request.resource.data.pago is bool;
+      // quien comparte la cuenta con alguien que pagó también la aprovecha
+      function comparte() { return request.auth != null && uid() in libro(get(/databases/$(db)/documents/usuarios/$(u)).data.libro).miembros; }
+      allow get: if request.auth != null && uid() == u || esAdmin() || comparte();
+      allow list: if esAdmin();
+      allow create, update: if esAdmin() && request.resource.data.keys().hasOnly(['pago', 'desde', 'por', 'hasta']) && request.resource.data.pago is bool && request.resource.data.get('hasta', 0) is number;
       allow delete: if request.auth != null && uid() == u || esAdmin();
+    }
+
+    // Precio, link de pago y contacto. Se leen antes de ingresar, porque los botones de baja y arrepentimiento no pueden pedir registro
+    match /ajustes/venta {
+      allow get: if true;
+      allow create, update: if esAdmin() && request.resource.data.keys().hasOnly(['activa', 'precio', 'dias', 'link', 'contacto', 'desde'])
+        && request.resource.data.activa is bool && request.resource.data.precio is number && request.resource.data.dias is number && request.resource.data.desde is number
+        && request.resource.data.link is string && request.resource.data.contacto is string;
     }
 
     // El perfil lo cambia solo su dueño. Los administradores lo ven; no dice nada de sus movimientos

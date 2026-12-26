@@ -9,8 +9,14 @@ App web de gastos e ingresos en pesos argentinos (`index.html`, sin compilación
   - No escribir en este repositorio sus nombres, emails ni UID: es público.
   - Tienen acceso a todo y pueden hacer todos los cambios. Excepción: no ven los movimientos de otros usuarios. Las reglas de Firestore tienen que seguir impidiéndolo.
   - Un administrador es un documento `admins/UID`, que se crea a mano desde Firebase, con el email confirmado. El panel se abre desde "Tu cuenta"; `#admin` muestra el código (UID) de quien todavía no lo es.
-  - Estado: el panel está hecho. Falta desplegar las reglas nuevas y crear los dos documentos.
+  - Estado: el panel funciona y el primer administrador está activo. Falta el segundo documento.
 
 ## Datos
 - `firestore.rules` se despliega a mano desde Firebase. Un campo o una colección nuevos no funcionan hasta que se desplieguen las reglas.
 - Por eso el cierre de cada tarjeta y los nombres cambiados se guardan como movimientos con fecha `9999-12-31`, que ningún total suma.
+
+## Versión paga
+- Está hecha pero apagada. La prende un administrador desde el panel ("Cobro"), que guarda `ajustes/venta`. Apagada, o si no se puede leer, todo es gratis.
+- Se cobra con un link de suscripción de Mercado Pago, y un administrador activa a cada usuario a mano (`planes/UID`, con vencimiento en `hasta`). No hay servidor.
+- Nunca se bloquea ni se borra lo ya cargado; solo se limita agregar cosas nuevas de la versión paga.
+- Antes de prenderla hay que desplegar las reglas nuevas. `terminos.html` y los botones de arrepentimiento y baja son parte del cobro: no sacarlos.
