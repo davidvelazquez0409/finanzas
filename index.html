@@ -41,6 +41,7 @@ main{padding-block:20px}.card{background:var(--bg);border:1px solid var(--rule);
 #p4 .pri{width:100%;margin:16px 0}.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}#plan{background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:15px}#plan .dt{padding:3px 0}
 .carga{display:flex;gap:12px;margin:16px 0}#p4 .carga .pri{margin:0;width:auto}.micro{width:64px;padding:0;display:grid;place-items:center;border-radius:14px;background:var(--out);color:#fff;flex:none}.amt .micro{width:52px;height:52px;border-radius:50%;margin-bottom:6px}.micro svg{width:26px;height:26px}
 .nomb{display:flex;gap:8px;align-items:flex-end}.nomb input{flex:1}
+.seg2{border-top:1px solid var(--rule);margin-top:18px;padding-top:14px}.seg2 h3{margin:0;font-size:16px}.seg2 .dos{margin-top:10px}.seg2 .sec{padding:0 8px;font-size:15px}#dse .rec{display:flex;align-items:center;gap:10px;min-height:44px}#dse .rec input{width:20px;height:20px;min-height:0;margin:0}
 .vol{display:flex;align-items:center;gap:4px;padding:0 8px 0 0;margin-bottom:8px}
 .tar header :is(.lead,.big,.sub,.io){display:none}.tar .tabs{margin-top:8px}#dlg.fija :is(.seg,.rubros){display:none}
 .tc:hover:not(.gr){filter:brightness(1.12)}
@@ -160,9 +161,13 @@ body.fuera{padding:0}body.fuera>:not(#login):not(script){display:none!important}
 <p class="mut" id="cq" style="margin-top:14px"></p><div id="cl"></div>
 <button type="button" class="pri full" id="ci">Compartir con alguien</button><p class="mut" id="cv" style="margin-top:8px">Genera un link para una sola persona. Va a ver y cargar los mismos movimientos que vos.</p>
 <input id="cu" readonly aria-label="Link de invitación" style="width:100%;border:1px solid var(--rule);background:var(--soft);padding:0 12px;margin-top:8px" hidden>
-<p class="err" id="ce" role="alert"></p><button type="button" class="sec full" id="cd" hidden>Dejar esta cuenta compartida</button><button type="button" class="sec full" id="cs2">Salir</button></form></dialog>
+<p class="err" id="ce" role="alert"></p><button type="button" class="sec full" id="cd" hidden>Dejar esta cuenta compartida</button><div class="seg2"><h3>Ingreso</h3><p class="mut" id="sq"></p><button type="button" class="lnk" id="sr" hidden>Reenviar el mensaje</button><div class="dos"><button type="button" class="sec" id="se"></button><button type="button" class="sec" id="sp">Cambiar contraseña</button></div></div>
+<button type="button" class="sec full" id="cs2">Salir</button></form></dialog>
 <dialog id="dci" aria-labelledby="cit"><form id="cif"><div class="row"><h2 id="cit"></h2><button type="button" class="x" id="cix" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="mut">Los dos días figuran en el resumen de la tarjeta.</p>
 <div class="dos"><label>Cierra el día<select id="cic"></select></label><label>Vence el día<select id="civ"></select></label></div><p class="mut" id="cie" role="status" style="margin-top:12px"></p><p class="err" id="e4" role="alert"></p><div class="foot"><button class="pri">Guardar cierre</button></div></form></dialog>
+<dialog id="dse" aria-labelledby="set"><form id="sef"><div class="row"><h2 id="set"></h2><button type="button" class="x" id="sex" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="mut" id="sei"></p>
+<input id="seu" autocomplete="username" hidden><label>Tu contraseña actual<input id="sea" type="password" autocomplete="current-password"></label><label id="sml">Tu email<input id="sem" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label><label id="snl">Contraseña nueva<input id="sen" type="password" autocomplete="new-password"></label>
+<label class="rec"><input type="checkbox" id="sev">Mostrar contraseñas</label><p class="err" id="e5" role="alert"></p><div class="foot"><button class="pri" id="seo">Guardar</button></div></form></dialog>
 <dialog id="dbo" aria-labelledby="bt" aria-describedby="bq"><form id="bf"><h2 id="bt"></h2><p id="bq" style="margin-top:8px"></p><p class="err" id="e3" role="alert"></p><div class="foot"><button type="button" class="no" id="bn">Cancelar</button><button class="pri rojo">Borrar</button></div></form></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="tu">Deshacer</button></div>
 <script src="config.js"></script><script src="firebase.js"></script>
@@ -403,24 +408,25 @@ const sube=p=>{let tarde=false;p.catch(e=>{if(tarde)toast(errTxt(e))});return Pr
 const conMeta={includeMetadataChanges:true};
 const env=d=>({id:d.id,set:v=>sube(d.set(v)),update:v=>sube(d.update(v)),delete:()=>sube(d.delete()),onSnapshot:(a,b)=>d.onSnapshot(conMeta,a,b)});
 const abrirLibro=ref=>({doc:p=>env(ref.collection(p.split('/')[0]).doc(p.split('/')[1])),collection:n=>{const c=ref.collection(n);return{doc:i=>env(i?c.doc(i):c.doc()),where:(...w)=>({onSnapshot:(a,b)=>c.where(...w).onSnapshot(conMeta,a,b)})}}});
+const SIN='@usuario.invalid',esMail=x=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x.trim())&&!x.trim().toLowerCase().endsWith(SIN);
 const correo=u=>{u=u.trim();if(u.includes('@'))return u.toLowerCase();const p=plain(u).replace(/\s+/g,'.');return/^[a-z0-9._-]{3,30}$/.test(p)?p+'@usuario.invalid':null};
-const LE={'auth/email-already-in-use':'Ese usuario ya existe. Elegí otro o ingresá.','auth/weak-password':'La contraseña tiene que tener al menos 6 caracteres.','auth/invalid-email':'Revisá el usuario o el email.','auth/too-many-requests':'Hubo muchos intentos. Esperá unos minutos.','auth/network-request-failed':'No hay conexión. Probá de nuevo.','auth/invalid-credential':'El usuario o la contraseña no coinciden.','auth/wrong-password':'El usuario o la contraseña no coinciden.','auth/user-not-found':'El usuario o la contraseña no coinciden.'};
+const LE={'auth/requires-recent-login':'Por seguridad, salí, volvé a ingresar y probá de nuevo.','auth/operation-not-allowed':'Ese cambio no está habilitado todavía.','auth/email-already-in-use':'Ya hay una cuenta con ese email. Ingresá o recuperá la contraseña.','auth/weak-password':'La contraseña tiene que tener al menos 6 caracteres.','auth/invalid-email':'Revisá el usuario o el email.','auth/too-many-requests':'Hubo muchos intentos. Esperá unos minutos.','auth/network-request-failed':'No hay conexión. Probá de nuevo.','auth/invalid-credential':'El usuario o la contraseña no coinciden.','auth/wrong-password':'El usuario o la contraseña no coinciden.','auth/user-not-found':'El usuario o la contraseña no coinciden.'};
 const le=t=>$('le').textContent=t;
 // Invitación: llega en el link como #unirse-CODIGO
 let codigo='';const ses=(...a)=>{try{return a.length?a[0]?sessionStorage.setItem('fin-inv',a[0]):sessionStorage.removeItem('fin-inv'):sessionStorage.getItem('fin-inv')||''}catch(e){return ''}};
 function leerLink(){const m=location.hash.match(/^#unirse-([\w-]{20,40})$/);if(m){ses(codigo=m[1]);history.replaceState(null,'',location.pathname)}else codigo=codigo||ses();if(codigo){$('li').textContent='Te invitaron a compartir una cuenta de gastos. Creá tu usuario para entrar.';$('li').hidden=false}}
-let crear=false;function modo(c){crear=c;$('ln').hidden=!c;$('ls').textContent=c?'Creá tu cuenta':'Ingresá a tu cuenta';$('ll').textContent=c?'Elegí un usuario, o usá tu email':'Usuario o email';$('lb').textContent=c?'Crear cuenta':'Ingresar';$('lm').textContent=c?'Ya tengo cuenta':'Crear una cuenta nueva';$('lo').hidden=c;$('lp').autocomplete=c?'new-password':'current-password';le('')}
+let crear=false;function modo(c){crear=c;$('ln').hidden=!c;$('ls').textContent=c?'Creá tu cuenta':'Ingresá a tu cuenta';$('ll').textContent=c?'Tu email':'Email o usuario';$('lb').textContent=c?'Crear cuenta':'Ingresar';$('lm').textContent=c?'Ya tengo cuenta':'Crear una cuenta nueva';$('lo').hidden=c;$('lu').type=c?'email':'text';$('lp').autocomplete=c?'new-password':'current-password';le('')}
 $('lm').onclick=()=>modo(!crear);
 $('lv').onclick=()=>{const v=$('lp').type=='password';$('lp').type=v?'text':'password';$('lv').textContent=v?'Ocultar':'Ver'};
-$('lo').onclick=async()=>{const u=$('lu').value.trim();if(!listo)return;if(!u.includes('@'))return le('Si tu cuenta tiene email, escribilo arriba y tocá de nuevo. Con un usuario sin email no se puede recuperar.');try{await au.sendPasswordResetEmail(u);le('Si ese email tiene cuenta, te llega un mensaje para cambiar la contraseña.')}catch(e){le(LE[e.code]||'No se pudo enviar. Probá de nuevo.')}};
+$('lo').onclick=async()=>{const u=$('lu').value.trim();if(!listo)return;if(!u.includes('@'))return le('Escribí arriba el email de tu cuenta y tocá de nuevo. Si tu usuario no tiene email y compartís la cuenta, pedile a la otra persona que te invite otra vez: ves los mismos movimientos.');try{await au.sendPasswordResetEmail(u);le('Si ese email tiene cuenta, te llega un mensaje para cambiar la contraseña. Mirá también en correo no deseado.')}catch(e){le(LE[e.code]||'No se pudo enviar. Probá de nuevo.')}};
 let entrando=false;
 $('lf').onsubmit=async e=>{e.preventDefault();if(!listo)return le('Falta conectar la app con Firebase.');if(entrando)return;
-  const m=correo($('lu').value),c=$('lp').value,n=$('lnom').value.trim();if(crear&&!n)return le('Escribí tu nombre.');if(!m)return le('El usuario lleva al menos 3 letras o números, sin símbolos raros.');if(crear&&c.length<6)return le(LE['auth/weak-password']);if(!c)return le('Escribí tu contraseña.');
+  const m=correo($('lu').value),c=$('lp').value,n=$('lnom').value.trim();if(crear&&!n)return le('Escribí tu nombre.');if(crear&&!esMail($('lu').value))return le('Escribí un email válido. Sirve para recuperar la contraseña.');if(!m)return le('El usuario lleva al menos 3 letras o números, sin símbolos raros.');if(crear&&c.length<6)return le(LE['auth/weak-password']);if(!c)return le('Escribí tu contraseña.');
   entrando=true;$('lb').disabled=true;le('');try{const P=firebase.auth.Auth.Persistence;await au.setPersistence($('lr').checked?P.LOCAL:P.SESSION);
-    if(crear){nuevoNombre=n;const q=await au.createUserWithEmailAndPassword(m,c);q.user.updateProfile({displayName:n}).catch(()=>{})}else await au.signInWithEmailAndPassword(m,c)}
+    if(crear){nuevoNombre=n;const q=await au.createUserWithEmailAndPassword(m,c);q.user.updateProfile({displayName:n}).catch(()=>{});q.user.sendEmailVerification().catch(()=>{})}else await au.signInWithEmailAndPassword(m,c)}
   catch(x){le(LE[x.code]||'No se pudo ingresar. Probá de nuevo.')}entrando=false;$('lb').disabled=false};
 const soltar=()=>{fuera.forEach(f=>f());fuera=[];unsub?.();unsub=null;clearTimeout(late);rows=[];cierres={};apodos={};meta=0;ready=false;db=null;noms={};miembros=[]};
-function cerrar(){soltar();tarj=null;yo=perfil=null;solapa(1);for(const d of['dlg','dm','dc','dbo','dci'])if($(d).open)$(d).close();$('toast').hidden=true;document.body.classList.add('fuera');$('lp').value='';scrollTo(0,0)}
+function cerrar(){soltar();tarj=null;yo=perfil=null;solapa(1);for(const d of['dlg','dm','dc','dbo','dci','dse'])if($(d).open)$(d).close();$('toast').hidden=true;document.body.classList.add('fuera');$('lp').value='';scrollTo(0,0)}
 async function sesion(u){
   if(!u)return cerrar();yo=u.uid;const mio=yo,pr=fs.collection('usuarios').doc(yo);
   try{let p=await pr.get();if(yo!=mio)return;let nuevo=false;
@@ -441,7 +447,24 @@ function usar(id){soltar();idLibro=id;libro=fs.collection('libros').doc(id);db=a
 function volver(){if(perfil&&perfil.libro!=perfil.propio){perfil={...perfil,libro:perfil.propio};fs.collection('usuarios').doc(yo).update({libro:perfil.propio}).catch(()=>{});usar(perfil.propio);toast('Volviste a tu propia cuenta de gastos.')}}
 function cuenta(){const sola=miembros.length<2;$('cq').textContent=sola?'Solo vos ves estos movimientos.':'Comparten estos movimientos:';
   $('cl').innerHTML=sola?'':miembros.map(m=>`<div class="mi"><span>${esc(quien(m))}${m==yo?' (vos)':''}</span>${dueno==yo&&m!=yo?`<button type="button" class="del" data-q="${esc(m)}">Quitar</button>`:''}</div>`).join('');$('cd').hidden=!perfil||perfil.libro==perfil.propio}
-$('yo').onclick=()=>{cuenta();$('cn').value=perfil.nombre;$('cnm').textContent='';$('ce').textContent='';$('cu').hidden=true;$('dc').showModal()};
+$('yo').onclick=()=>{cuenta();seguridad();if(!au.currentUser?.emailVerified)au.currentUser?.reload?.().then(()=>seguridad()).catch(()=>{});$('cn').value=perfil.nombre;$('cnm').textContent='';$('ce').textContent='';$('cu').hidden=true;$('dc').showModal()};
+// Las cuentas viejas son un usuario sin email real. Al agregar uno, Firebase lo cambia recién cuando se confirma desde el correo
+function seguridad(aviso){const u=au.currentUser;if(!u)return;const m=u.email||'',viejo=m.endsWith(SIN);
+  $('sq').textContent=aviso||(viejo?`Ingresás con el usuario “${m.slice(0,-SIN.length)}”. No tiene email: si olvidás la contraseña, no vas a poder recuperarla.`:`Ingresás con ${m}.`+(u.emailVerified?'':' Falta confirmarlo: buscá el mensaje en tu correo.'));
+  $('sr').hidden=viejo||u.emailVerified||!!aviso;$('se').textContent=viejo?'Agregar email':'Cambiar email'}
+$('sr').onclick=async()=>{try{await au.currentUser.sendEmailVerification();seguridad('Te mandamos el mensaje otra vez. Mirá también en correo no deseado.')}catch(e){seguridad(LE[e.code]||'No se pudo enviar. Probá más tarde.')}};
+let modoS='';
+function abrirS(k){modoS=k;const m=k=='mail',viejo=(au.currentUser.email||'').endsWith(SIN);$('sef').reset();$('sev').onchange();$('seu').value=au.currentUser.email||'';$('e5').textContent='';$('sml').hidden=!m;$('snl').hidden=m;
+  $('set').textContent=m?(viejo?'Agregar email':'Cambiar email'):'Cambiar contraseña';$('seo').textContent=m?'Enviar confirmación':'Guardar contraseña';
+  $('sei').textContent=m?'Te mandamos un mensaje para confirmarlo. Desde que lo confirmes, ingresás con ese email y tu misma contraseña'+(viejo?'; el usuario anterior deja de servir.':'.'):'Tiene que tener al menos 6 caracteres. Anotala en un lugar seguro.';$('dse').showModal()}
+$('se').onclick=()=>abrirS('mail');$('sp').onclick=()=>abrirS('clave');$('sex').onclick=()=>$('dse').close();
+$('sev').onchange=()=>{$('sea').type=$('sen').type=$('sev').checked?'text':'password'};
+$('sef').onsubmit=async e=>{e.preventDefault();const u=au.currentUser,k=modoS,a=$('sea').value,m=$('sem').value.trim().toLowerCase(),n=$('sen').value,er=t=>$('e5').textContent=t;er('');
+  if(!u||$('seo').disabled)return;if(!a)return er('Escribí tu contraseña actual.');if(k=='mail'&&!esMail(m))return er('Escribí un email válido.');if(k=='mail'&&m==u.email)return er('Ese ya es tu email.');if(k!='mail'&&n.length<6)return er(LE['auth/weak-password']);
+  $('seo').disabled=true;try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,a));
+    if(k=='mail')await u.verifyBeforeUpdateEmail(m);else await u.updatePassword(n);
+    $('sef').reset();$('dse').close();seguridad(k=='mail'?`Te mandamos un mensaje a ${m}. Abrilo y tocá el link para confirmarlo. Hasta entonces seguís ingresando como siempre.`:'Listo, cambiaste la contraseña.')}
+  catch(x){er(['auth/invalid-credential','auth/wrong-password'].includes(x.code)?'La contraseña actual no es correcta.':LE[x.code]||'No se pudo guardar. Probá de nuevo.')}$('seo').disabled=false};
 $('cn').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('cng').click()}};
 $('cng').onclick=()=>{const n=$('cn').value.trim();if(!n)return $('cnm').textContent='Escribí tu nombre.';if(!db)return;
   once('ce',async()=>{await sube(fs.collection('usuarios').doc(yo).update({nombre:n}));await col().doc('nombre-'+yo).set({tipo:'gasto',monto:1,concepto:n,categoria:'Nombre',fecha:'9999-12-31',creado:Date.now(),por:yo});
