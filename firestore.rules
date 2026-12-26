@@ -34,15 +34,21 @@ service cloud.firestore {
           && get(inv(request.resource.data.codigo)).data.vence > request.time)
         // irse
         || (uid() in resource.data.miembros
-          && uid() != resource.data.dueno
-          && cambia().hasOnly(['miembros'])
-          && request.resource.data.miembros == resource.data.miembros.removeAll([uid()]))
+          && cambia().hasOnly(['miembros', 'nombres', 'dueno'])
+          && nombresCambia().hasOnly([uid()])
+          && request.resource.data.miembros == resource.data.miembros.removeAll([uid()])
+          // si se va el dueño, el libro queda a cargo de otro miembro; nadie más cambia el dueño
+          && request.resource.data.dueno in request.resource.data.miembros
+          && (uid() == resource.data.dueno || request.resource.data.dueno == resource.data.dueno))
         // el dueño quita a alguien
         || (uid() == resource.data.dueno
           && cambia().hasOnly(['miembros'])
           && resource.data.miembros.hasAll(request.resource.data.miembros)
           && uid() in request.resource.data.miembros)
       );
+
+      // borrar el libro: solo su dueño, y solo si ya no lo comparte
+      allow delete: if request.auth != null && resource.data.dueno == uid() && resource.data.miembros == [uid()];
 
       match /movimientos/{m} {
         allow read, delete: if esMiembro(l);
@@ -56,7 +62,8 @@ service cloud.firestore {
       }
       match /config/general {
         allow read: if esMiembro(l);
-        allow write: if esMiembro(l) && request.resource.data.keys().hasOnly(['meta']) && request.resource.data.meta is number;
+        allow delete: if esMiembro(l);
+        allow create, update: if esMiembro(l) && request.resource.data.keys().hasOnly(['meta']) && request.resource.data.meta is number;
       }
     }
 
