@@ -25,13 +25,13 @@ header{background:var(--band);color:#fff;padding:14px 0 0}
 header .lead{margin-top:20px;color:#c9d4ee}header .sub{color:#e3e9f7;max-width:60ch}
 .io{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
 .io div{background:#ffffff14;border-radius:12px;padding:12px 16px}.io span{font-size:14px;color:#c9d4ee;display:block}.io strong{font-size:clamp(18px,4.6vw,24px);font-weight:600}
-.tabs{display:grid;grid-template-columns:repeat(4,auto);margin-top:18px}.tabs button{padding:0 2px;font-size:15px;min-height:52px;border-radius:0;color:#c9d4ee;font-weight:600;border-bottom:3px solid transparent}.tabs [aria-selected=true]{color:#fff;border-color:#fff}.tabs :focus-visible{outline-offset:-4px}
+.tabs{display:grid;grid-template-columns:repeat(5,auto);margin-top:18px}.tabs button{padding:0 2px;font-size:15px;min-height:52px;border-radius:0;color:#c9d4ee;font-weight:600;border-bottom:3px solid transparent}.tabs [aria-selected=true]{color:#fff;border-color:#fff}.tabs :focus-visible{outline-offset:-4px}
 #meses{padding:10px 14px 14px;margin-bottom:16px}#meses .row{justify-content:center;min-height:44px}#meses .row button{width:44px;padding:0;display:grid;place-items:center}#meses h2{min-width:3.4em;text-align:center}
 #meses .gm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(min-width:761px){#meses .gm{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .gm button{padding:0;background:var(--soft);font-weight:600}.gm .nada{color:var(--mut);font-weight:400}.gm [aria-pressed=true]{background:var(--cta);color:#fff}
 main{padding-block:20px}.card{background:var(--bg);border:1px solid var(--rule);border-radius:16px;padding:18px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-top:16px}.grid>div{display:grid;gap:16px}
-.cta .num,.card>.row>.num{flex:none}@media(max-width:360px){.tabs button{font-size:13px}.cta.tot{font-size:17px}}
+.cta .num,.card>.row>.num{flex:none}@media(max-width:410px){.tabs button{font-size:14px}}@media(max-width:340px){.tabs button{font-size:12.5px}}@media(max-width:360px){.cta.tot{font-size:17px}}
 .tcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
 .tc{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:10px;width:100%;min-height:132px;padding:14px;border-radius:16px;text-align:left;color:#fff;background:linear-gradient(135deg,var(--a),var(--z));box-shadow:0 4px 12px #0b1f4b33}
 .tc span{display:block;font-size:14px;line-height:1.3}.tc .tn{font-weight:600;font-size:15px}.tc b{display:block;font:600 clamp(17px,5vw,22px)/1.3 "Red Hat Display",system-ui,sans-serif}.tc svg{width:30px;height:22px;stroke:none}
@@ -131,7 +131,7 @@ body.fuera{padding:0}body.fuera>:not(#login):not(script){display:none!important}
 <div class="row"><div><h1>Finanzas</h1><button id="yo" title="Tu cuenta" style="font-size:14px;color:#c9d4ee;padding:0;text-align:left"></button></div><div class="nav"><button id="prev" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="mes"></b><button id="next" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
 <p class="lead" id="lead">Te queda</p><div class="big num" id="saldo">…</div><p class="sub" id="sub">Cargando tus movimientos…</p><p class="sub" id="hint" aria-live="polite"></p>
 <div class="io"><div><span>Ingresos</span><strong class="num" id="fi">–</strong></div><div><span>Gastos</span><strong class="num" id="fg">–</strong></div></div>
-<div class="tabs" role="tablist" aria-label="Secciones"><button id="t1" role="tab" aria-controls="p1" aria-selected="true">Movimientos</button><button id="t2" role="tab" aria-controls="p2" aria-selected="false" tabindex="-1">Resumen</button><button id="t3" role="tab" aria-controls="p3" aria-selected="false" tabindex="-1">Meses</button><button id="t4" role="tab" aria-controls="p4" aria-selected="false" tabindex="-1">Tarjetas</button></div>
+<div class="tabs" role="tablist" aria-label="Secciones"><button id="t1" role="tab" aria-controls="p1" aria-selected="true">Movimientos</button><button id="t2" role="tab" aria-controls="p2" aria-selected="false" tabindex="-1">Resumen</button><button id="t3" role="tab" aria-controls="p3" aria-selected="false" tabindex="-1">Meses</button><button id="t4" role="tab" aria-controls="p4" aria-selected="false" tabindex="-1">Tarjetas</button><button id="t5" role="tab" aria-controls="p5" aria-selected="false" tabindex="-1">Metas</button></div>
 </div></header>
 <main class="w">
 <div id="p1" role="tabpanel" aria-labelledby="t1"><section class="card" id="avisos" style="margin-bottom:16px" hidden></section><section class="card"><h2>Movimientos</h2><p class="mut">Tocá uno para corregirlo, o la X para borrarlo.</p><input id="q" type="search" placeholder="Buscar" aria-label="Buscar movimientos"><div id="list"></div></section></div>
@@ -140,8 +140,6 @@ body.fuera{padding:0}body.fuera>:not(#login):not(script){display:none!important}
 <div class="kpis" id="kpis"></div>
 <div class="grid"><div>
 <section class="card"><h2>Cómo venís gastando</h2><p class="mut" id="gt"></p><div class="mut key" id="gk"></div><div id="graf" role="img"></div></section>
-<section class="card"><div class="row"><h2>Meta de ahorro</h2><button id="bm" class="lnk">Definir</button></div><p id="fm" class="mut">Elegí cuánto querés guardar por mes.</p><span class="bar" id="mb" style="margin-top:8px" hidden><i style="background:var(--in)"></i></span></section>
-<section class="card"><div class="row"><h2>Metas</h2><button class="lnk" id="on">Agregar</button></div><div id="objs"></div></section>
 </div><div>
 <section class="card"><h2>En qué se va</h2><p class="mut">Tocá un rubro para ver sus últimos 6 meses.</p><div id="cats"></div></section>
 <section class="card"><div class="row"><h2>Presupuestos</h2><button class="lnk" id="tn">Agregar</button></div><div id="topes"></div></section>
@@ -151,6 +149,11 @@ body.fuera{padding:0}body.fuera>:not(#login):not(script){display:none!important}
 </div></div></div>
 <div id="p3" role="tabpanel" aria-labelledby="t3" hidden><section class="card" id="meses" aria-label="Elegir mes"></section><div id="ctas"></div></div>
 <div id="p4" role="tabpanel" aria-labelledby="t4" hidden></div>
+<div id="p5" role="tabpanel" aria-labelledby="t5" hidden><div class="grid"><div>
+<section class="card"><div class="row"><h2>Meta de ahorro</h2><button id="bm" class="lnk">Definir</button></div><p id="fm" class="mut">Elegí cuánto querés guardar por mes.</p><span class="bar" id="mb" style="margin-top:8px" hidden><i style="background:var(--in)"></i></span></section>
+</div><div>
+<section class="card"><div class="row"><h2>Metas</h2><button class="lnk" id="on">Agregar</button></div><div id="objs"></div></section>
+</div></div></div>
 </main>
 <div id="dock"><div><div class="par"><button id="nuevo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Gasto</button><button id="mic" aria-label="Cargar gasto por voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button></div><div class="par in"><button id="ing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ingreso</button><button id="mici" aria-label="Cargar ingreso por voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button></div></div></div>
 <dialog id="dlg" aria-labelledby="dt"><form id="f"><div class="row"><h2 id="dt">Nuevo movimiento</h2><button type="button" class="x" id="cx" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -409,9 +412,9 @@ function resumen(a,i,g,s){
 $('graf').onpointermove=$('graf').onpointerdown=e=>{if(!serie)return;const{A,B,D,X,a,b}=serie,c=$('graf').getBoundingClientRect(),d=Math.max(1,Math.min(D,Math.round((e.clientX-c.left)/c.width*(D-1))+1)),f=(n,v)=>v&&d<=v.length?`<div>${esc(n)}: <span class="num">${$$(v[d-1])}</span></div>`:'';
   $('guia').hidden=$('tip').hidden=false;$('guia').style.left=X(d)+'%';$('tip').innerHTML=`<b>Hasta el día ${d}</b>`+f(a,A)+f(b,B);const m=X(d)>50;$('tip').style.left=m?'auto':`calc(${X(d)}% + 10px)`;$('tip').style.right=m?`calc(${100-X(d)}% + 10px)`:'auto'};
 $('graf').onpointerleave=$('graf').onpointercancel=()=>{if(serie)$('guia').hidden=$('tip').hidden=true};
-function solapa(n,foco){for(const k of[1,2,3,4]){const t=$('t'+k);t.setAttribute('aria-selected',k==n);t.tabIndex=k==n?0:-1;$('p'+k).hidden=k!=n}document.body.classList.toggle('tar',n==4);if(foco)$('t'+n).focus()}
-$('t1').onclick=()=>solapa(1);$('t2').onclick=()=>solapa(2);$('t3').onclick=()=>solapa(3);$('t4').onclick=$('rt').onclick=()=>{tarj=null;tarjetas();solapa(4);scrollTo(0,0)};
-document.querySelector('.tabs').onkeydown=e=>{const v=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?3:0;if(v)solapa(([1,2,3,4].find(k=>!$('p'+k).hidden)-1+v)%4+1,true)};
+function solapa(n,foco){for(const k of[1,2,3,4,5]){const t=$('t'+k);t.setAttribute('aria-selected',k==n);t.tabIndex=k==n?0:-1;$('p'+k).hidden=k!=n}document.body.classList.toggle('tar',n==4);if(foco)$('t'+n).focus()}
+$('t1').onclick=()=>solapa(1);$('t2').onclick=()=>solapa(2);$('t3').onclick=()=>solapa(3);$('t5').onclick=()=>solapa(5);$('t4').onclick=$('rt').onclick=()=>{tarj=null;tarjetas();solapa(4);scrollTo(0,0)};
+document.querySelector('.tabs').onkeydown=e=>{const v=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?4:0;if(v)solapa(([1,2,3,4,5].find(k=>!$('p'+k).hidden)-1+v)%5+1,true)};
 const corta=f=>+f.slice(8)+'/'+ +f.slice(5,7);
 function fila(r,f){return `<div class="fila"><button class="mov" data-id="${esc(r.id)}">${icon(partes(r).g)}<span>${esc(r.concepto.replace(CU,''))}<small>${[f=='t'?'compra del '+corta(compradoEl(r)):f&&corta(r.fecha),CU.test(r.concepto)&&r.concepto.match(CU)[0].slice(2,-1),f!='t'&&esc(etiq(r))].filter(Boolean).join(', ')}${r.por&&varios()?', '+esc(quien(r.por)):''}</small></span><span class="num"${r.tipo=='gasto'?'':' style="color:var(--in)"'}>${r.tipo=='gasto'?'−':'+'}${$$(r.monto)}</span></button><button class="quita" data-x="${esc(r.id)}" aria-label="Borrar ${esc(desc(r))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`}
 // Cuentas del mes: cada gasto cae en un solo grupo, según su categoría o su concepto
