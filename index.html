@@ -643,6 +643,9 @@ $('g').onsubmit=e=>{e.preventDefault();const v=$('meta').value.trim(),m=v?num(v)
 leerLink();addEventListener('hashchange',()=>{leerLink();if(codigo&&perfil)unirse(false).then(()=>usar(perfil.libro))});modo(!!codigo);
 if(listo)au.onAuthStateChanged(sesion);else le('Falta conectar la app con Firebase.');
 if('serviceWorker'in navigator&&!window.EMULADOR)navigator.serviceWorker.register('sw.js').catch(()=>{});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+// La app sigue el reloj de cada celular: si cambia el día (o la zona horaria) se actualiza sola, y si estaba en el mes actual pasa al nuevo
+let diaV=hoy();
+function reloj(){const h=hoy();if(h==diaV)return false;const era=mes==diaV.slice(0,7);diaV=h;if(era&&mes!=h.slice(0,7)){mes=h.slice(0,7);go()}else draw();return true}
+setInterval(reloj,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!reloj())draw()});
 }
 </script></body></html>
