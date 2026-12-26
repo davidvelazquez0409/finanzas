@@ -6,9 +6,27 @@ service cloud.firestore {
     function esMiembro(l) { return request.auth != null && uid() in libro(l).miembros; }
     function inv(c) { return /databases/$(db)/documents/invitaciones/$(c); }
 
-    // El perfil lo ve y lo cambia solo su dueño
+    // Administradores: cada documento admins/UID se crea a mano desde Firebase; desde la app nadie puede
+    function esAdmin() { return request.auth != null && request.auth.token.email_verified == true && exists(/databases/$(db)/documents/admins/$(uid())); }
+    match /admins/{u} {
+      allow get: if request.auth != null && uid() == u;
+      allow read: if esAdmin();
+    }
+
+    // Versión paga: la dan y la quitan los administradores
+    match /planes/{u} {
+      allow read: if request.auth != null && uid() == u || esAdmin();
+      allow create, update: if esAdmin() && request.resource.data.keys().hasOnly(['pago', 'desde', 'por']) && request.resource.data.pago is bool;
+      allow delete: if request.auth != null && uid() == u || esAdmin();
+    }
+
+    // El perfil lo cambia solo su dueño. Los administradores lo ven; no dice nada de sus movimientos
     match /usuarios/{u} {
-      allow read, write: if request.auth != null && uid() == u;
+      function emailPropio() { return request.resource.data.get('email', '') in ['', request.auth.token.get('email', '')]; }
+      allow read: if request.auth != null && uid() == u || esAdmin();
+      allow create: if request.auth != null && uid() == u && emailPropio();
+      allow update: if request.auth != null && uid() == u && (emailPropio() || request.resource.data.get('email', '') == resource.data.get('email', ''));
+      allow delete: if request.auth != null && uid() == u;
     }
 
     // Un libro es una cuenta de gastos. Solo sus miembros la ven.

@@ -8,7 +8,8 @@ App web de gastos e ingresos en pesos argentinos (`index.html`, sin compilación
   - El permiso se tiene que controlar en Firebase (reglas o custom claims, por UID), nunca solo en `index.html`.
   - No escribir en este repositorio sus nombres, emails ni UID: es público.
   - Tienen acceso a todo y pueden hacer todos los cambios. Excepción: no ven los movimientos de otros usuarios. Las reglas de Firestore tienen que seguir impidiéndolo.
-  - Estado: pendiente. Falta que los dos tengan cuenta con email confirmado.
+  - Un administrador es un documento `admins/UID`, que se crea a mano desde Firebase, con el email confirmado. El panel se abre desde "Tu cuenta"; `#admin` muestra el código (UID) de quien todavía no lo es.
+  - Estado: el panel está hecho. Falta desplegar las reglas nuevas y crear los dos documentos.
 
 ## Datos
 - `firestore.rules` se despliega a mano desde Firebase. Un campo o una colección nuevos no funcionan hasta que se desplieguen las reglas.
