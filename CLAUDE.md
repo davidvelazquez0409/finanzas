@@ -20,3 +20,9 @@ App web de gastos e ingresos en pesos argentinos (`index.html`, sin compilación
 - Se cobra con un link de suscripción de Mercado Pago, y un administrador activa a cada usuario a mano (`planes/UID`, con vencimiento en `hasta`). No hay servidor.
 - Nunca se bloquea ni se borra lo ya cargado; solo se limita agregar cosas nuevas de la versión paga.
 - Antes de prenderla hay que desplegar las reglas nuevas. `terminos.html` y los botones de arrepentimiento y baja son parte del cobro: no sacarlos.
+
+## Idiomas y moneda
+- Los textos se escriben en español en `index.html` y se traducen al mostrarse, con `idiomas.js` (español|inglés|portugués). Todo texto nuevo o cambiado necesita su línea ahí, o queda en español.
+- Lo que escribe el usuario va en `<bdi>` para que no se traduzca. Los rubros se guardan siempre en español.
+- El idioma es de cada celular (`localStorage.idioma`). La moneda es de toda la cuenta: movimiento `moneda` con fecha `9999-12-31`. Cambiarla no convierte montos.
+- El precio de la versión paga siempre está en pesos argentinos, porque se cobra con Mercado Pago.
